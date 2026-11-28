@@ -1,4 +1,5 @@
 import { appURL } from "./base";
+import { randomUUID } from "./uuid";
 
 export type PresenceParticipant = { user_id: number; name: string; email: string; same_user: boolean; editing: boolean; sessions: number };
 export type PresenceMessage = { type: "presence"; note_id: number; participants: PresenceParticipant[] };
@@ -9,7 +10,7 @@ export type PresenceServerMessage = PresenceMessage | NoteSavedMessage | NoteCre
 
 // Per-tab identifier sent with note saves; the server echoes it in note_saved
 // broadcasts so this tab can skip its own save notifications.
-export const editorID = crypto.randomUUID();
+export const editorID = randomUUID();
 
 type PresenceHandler = (message: PresenceMessage) => void;
 type NoteSavedHandler = (message: NoteSavedMessage) => void;

@@ -71,6 +71,7 @@ import { appPathname, appURL } from "./base";
 import { decryptBytes, decryptText, downloadKey, encryptBytes, encryptText, generateKey, passphraseIssues, privateKeyMetadata, verifyPrivateKey } from "./crypto";
 import { deleteOfflineNote, loadBrowserPGPKey, loadOfflineBootstrap, loadOfflineSync, noteSummaryFromSync, offlineNote, pendingEdits, queueEdit, removePendingEdits, replaceOfflineFolders, saveBrowserPGPKey, saveOfflineBootstrap, saveOfflineSync, upsertOfflineFolder, upsertOfflineNote, type PendingOperation } from "./offline";
 import { presenceClient, editorID, type PresenceParticipant } from "./presence";
+import { randomUUID } from "./uuid";
 import { loadSharedFiles, nativeShareAvailable } from "./nativeShare";
 import type { APIToken, Asset, AuthProvider, BackupExport, Bootstrap, EncryptionKey, FolderRecord, MoodboardItem, Note, NoteDetail, NoteSummary, NoteVersion, Share, SyncBootstrap, Template, User } from "./types";
 
@@ -721,7 +722,7 @@ export default function App() {
           header_json: "{}",
           body_sha256: "",
           base_version_id: 0,
-          client_id: crypto.randomUUID(),
+          client_id: randomUUID(),
           conflicted: false,
           created_at: createdAt
         };
@@ -757,7 +758,7 @@ export default function App() {
           content: encryptedContent,
           header_json: data.version.header_json || "{}",
           base_version_id: data.version.id,
-          client_id: crypto.randomUUID(),
+          client_id: randomUUID(),
           is_encrypted: true
         });
         note = { ...saved.note, title: data.note.title };
@@ -1031,7 +1032,7 @@ export default function App() {
         content,
         header_json: data.version.header_json || "{}",
         base_version_id: data.version.id,
-        client_id: crypto.randomUUID(),
+        client_id: randomUUID(),
         is_encrypted: false
       });
       setNotes((items) => [{ ...saved.note, preview: saved.version.content }, ...(items || [])]);
@@ -1626,7 +1627,7 @@ function EditorView({ csrf, user, activeNote, version, assets, shares, defaultKe
       saveTitle = await encryptText(snap.title || "Untitled", encryptionKey);
       saveContent = await encryptText(snap.content || "", encryptionKey);
     }
-    const edit = { note_id: snap.activeNote.id, base_version_id: snap.version.id, title: saveTitle, folder_path: snap.folder, content: saveContent, header_json: snap.headerJSON || "{}", client_id: crypto.randomUUID(), is_encrypted: snap.encrypted, autosave: cause === "auto", editor_id: editorID };
+    const edit = { note_id: snap.activeNote.id, base_version_id: snap.version.id, title: saveTitle, folder_path: snap.folder, content: saveContent, header_json: snap.headerJSON || "{}", client_id: randomUUID(), is_encrypted: snap.encrypted, autosave: cause === "auto", editor_id: editorID };
     if (!navigator.onLine) {
       await queueEdit(edit);
       const cachedNote = { ...snap.activeNote, title: saveTitle, folder_path: snap.folder, updated_at: new Date().toISOString() };
